@@ -1,5 +1,5 @@
-import { CargoType, Shipment, ShipmentStatus } from "../entities/shipment";
-import { ShipmentsRepository } from "../repositories/shipments-repository";
+import { CargoType, Shipment, ShipmentStatus } from "../../entities/shipment";
+import { ShipmentsRepository } from "../../repositories/shipments-repository";
 
 interface FetchShipmentsUseCaseRequest {
     page: number,

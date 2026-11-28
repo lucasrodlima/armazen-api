@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { InMemoryDocksRepository } from "../repositories/in-memory/in-memory-docks-repository";
-import { InMemoryShipmentsRepository } from "../repositories/in-memory/in-memory-shipments-repository"
+import { InMemoryDocksRepository } from "../../repositories/in-memory/in-memory-docks-repository";
+import { InMemoryShipmentsRepository } from "../../repositories/in-memory/in-memory-shipments-repository"
 import { CreateShipmentUseCase } from "./create-shipment";
-import { InMemoryUsersRepository } from "../repositories/in-memory/in-memory-users-repository";
-import { ShipmentAlreadyExistsError } from "./errors/shipment-already-exists";
-import { DockUnavailableError } from "./errors/dock-unavailable-error";
+import { InMemoryUsersRepository } from "../../repositories/in-memory/in-memory-users-repository";
+import { ShipmentAlreadyExistsError } from "../errors/shipment-already-exists";
+import { DockUnavailableError } from "../errors/dock-unavailable-error";
 
 let shipmentsRepo: InMemoryShipmentsRepository;
 let docksRepo: InMemoryDocksRepository;

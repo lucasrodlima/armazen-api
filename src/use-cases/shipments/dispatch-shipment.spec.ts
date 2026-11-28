@@ -1,9 +1,9 @@
 import { describe, it, beforeEach, expect } from "vitest"
-import { InMemoryShipmentsRepository } from "../repositories/in-memory/in-memory-shipments-repository";
-import { InMemoryDocksRepository } from "../repositories/in-memory/in-memory-docks-repository";
-import { InMemoryUsersRepository } from "../repositories/in-memory/in-memory-users-repository";
+import { InMemoryShipmentsRepository } from "../../repositories/in-memory/in-memory-shipments-repository";
+import { InMemoryDocksRepository } from "../../repositories/in-memory/in-memory-docks-repository";
+import { InMemoryUsersRepository } from "../../repositories/in-memory/in-memory-users-repository";
 import { DispatchShipmentUseCase } from "./dispatch-shipment";
-import { ShipmentAlreadyDispatchedError } from "./errors/shipment-already-dispatched";
+import { ShipmentAlreadyDispatchedError } from "../errors/shipment-already-dispatched";
 
 let shipmentsRepo: InMemoryShipmentsRepository;
 let docksRepo: InMemoryDocksRepository;

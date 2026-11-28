@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import { InMemoryUsersRepository } from "../repositories/in-memory/in-memory-users-repository"
-import { HasherBcrypt } from "../cryptography/hasher-bcrypt";
+import { InMemoryUsersRepository } from "../../repositories/in-memory/in-memory-users-repository"
+import { HasherBcrypt } from "../../cryptography/hasher-bcrypt";
 import { AuthenticateUseCase } from "./authenticate";
-import { InvalidCredentialsError } from "./errors/invalid-credential-errors";
+import { InvalidCredentialsError } from "../errors/invalid-credential-errors";
 
 let usersRepo: InMemoryUsersRepository;
 const hasher = new HasherBcrypt;

@@ -1,6 +1,6 @@
-import { Dock, DockStatus } from "../entities/dock";
-import { DocksRepository } from "../repositories/docks-repository";
-import { DockAlreadyExistsError } from "./errors/dock-already-exists-error";
+import { Dock, DockStatus } from "../../entities/dock";
+import { DocksRepository } from "../../repositories/docks-repository";
+import { DockAlreadyExistsError } from "../errors/dock-already-exists-error";
 
 interface CreateDockUseCaseRequest {
     code: string,

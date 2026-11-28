@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { InMemoryDocksRepository } from "../repositories/in-memory/in-memory-docks-repository";
+import { InMemoryDocksRepository } from "../../repositories/in-memory/in-memory-docks-repository";
 import { CreateDockUseCase } from "./create-dock";
-import { DockAlreadyExistsError } from "./errors/dock-already-exists-error";
+import { DockAlreadyExistsError } from "../errors/dock-already-exists-error";
 
 let docksRepo: InMemoryDocksRepository;
 let sut: CreateDockUseCase;

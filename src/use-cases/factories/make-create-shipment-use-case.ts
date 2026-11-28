@@ -1,6 +1,6 @@
 import { PrismaDocksRepository } from "../../repositories/prisma/prisma-docks-repository";
 import { PrismaShipmentsRepository } from "../../repositories/prisma/prisma-shipments-repository";
-import { CreateShipmentUseCase } from "../create-shipment";
+import { CreateShipmentUseCase } from "../shipments/create-shipment";
 
 export function makeCreateShipmentUseCase(): CreateShipmentUseCase {
     const shipmentsRepo = new PrismaShipmentsRepository();

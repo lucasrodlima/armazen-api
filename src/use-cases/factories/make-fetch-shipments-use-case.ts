@@ -1,5 +1,5 @@
 import { PrismaShipmentsRepository } from "../../repositories/prisma/prisma-shipments-repository";
-import { FetchShipmentsUseCase } from "../fetch-shipments";
+import { FetchShipmentsUseCase } from "../shipments/fetch-shipments";
 
 export function makeFetchShipmentsUseCase(): FetchShipmentsUseCase {
     const shipmentsRepo = new PrismaShipmentsRepository();

@@ -1,6 +1,6 @@
-import { User } from "../entities/user";
-import { UsersRepository } from "../repositories/users-repository";
-import { ResourceNotFoundError } from "./errors/resource-not-found-error";
+import { User } from "../../entities/user";
+import { UsersRepository } from "../../repositories/users-repository";
+import { ResourceNotFoundError } from "../errors/resource-not-found-error";
 
 interface GetUserProfileUseCaseRequest {
     userID: string,

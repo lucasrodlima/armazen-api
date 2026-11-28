@@ -1,6 +1,6 @@
 import { HasherBcrypt } from "../../cryptography/hasher-bcrypt";
 import { PrismaUsersRepository } from "../../repositories/prisma/prisma-users-repository";
-import { RegisterUserUseCase } from "../register-user";
+import { RegisterUserUseCase } from "../users/register-user";
 
 export function makeRegisterUserUseCase(): RegisterUserUseCase {
     const usersRepository = new PrismaUsersRepository;

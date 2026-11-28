@@ -1,7 +1,7 @@
-import { User, Role } from "../entities/user";
-import { Hasher } from "../cryptography/hasher";
-import { UsersRepository } from "../repositories/users-repository";
-import { UserAlreadyExistsError } from "./errors/user-already-exists-error";
+import { User, Role } from "../../entities/user";
+import { Hasher } from "../../cryptography/hasher";
+import { UsersRepository } from "../../repositories/users-repository";
+import { UserAlreadyExistsError } from "../errors/user-already-exists-error";
 
 interface RegisterUserUseCaseRequest {
     name: string;

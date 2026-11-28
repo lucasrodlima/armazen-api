@@ -1,7 +1,7 @@
-import { User } from "../entities/user";
-import { UsersRepository } from "../repositories/users-repository";
-import { Hasher } from "../cryptography/hasher";
-import { InvalidCredentialsError } from "./errors/invalid-credential-errors";
+import { User } from "../../entities/user";
+import { UsersRepository } from "../../repositories/users-repository";
+import { Hasher } from "../../cryptography/hasher";
+import { InvalidCredentialsError } from "../errors/invalid-credential-errors";
 
 interface AuthenticateUseCaseRequest {
     email: string;

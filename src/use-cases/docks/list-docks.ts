@@ -1,5 +1,5 @@
-import { Dock } from "../entities/dock";
-import { DocksRepository } from "../repositories/docks-repository";
+import { Dock } from "../../entities/dock";
+import { DocksRepository } from "../../repositories/docks-repository";
 
 interface ListDocksUseCaseResponse {
     docks: Dock[],

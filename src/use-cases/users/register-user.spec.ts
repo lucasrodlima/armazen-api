@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { InMemoryUsersRepository } from "../repositories/in-memory/in-memory-users-repository.js";
-import { UserAlreadyExistsError } from "./errors/user-already-exists-error.js";
+import { InMemoryUsersRepository } from "../../repositories/in-memory/in-memory-users-repository.js";
+import { UserAlreadyExistsError } from "../errors/user-already-exists-error.js";
 import { RegisterUserUseCase } from "./register-user.js";
-import { HasherBcrypt } from "../cryptography/hasher-bcrypt.js";
+import { HasherBcrypt } from "../../cryptography/hasher-bcrypt.js";
 
 let usersRepository: InMemoryUsersRepository;
 let sut: RegisterUserUseCase;

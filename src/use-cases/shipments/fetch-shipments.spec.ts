@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import { InMemoryShipmentsRepository } from "../repositories/in-memory/in-memory-shipments-repository"
+import { InMemoryShipmentsRepository } from "../../repositories/in-memory/in-memory-shipments-repository"
 import { FetchShipmentsUseCase } from "./fetch-shipments";
 
 let shipmentsRepo: InMemoryShipmentsRepository;

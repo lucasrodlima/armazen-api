@@ -1,8 +1,8 @@
-import { Shipment } from "../entities/shipment";
-import { DocksRepository } from "../repositories/docks-repository";
-import { ShipmentsRepository } from "../repositories/shipments-repository";
-import { ResourceNotFoundError } from "./errors/resource-not-found-error";
-import { ShipmentAlreadyDispatchedError } from "./errors/shipment-already-dispatched";
+import { Shipment } from "../../entities/shipment";
+import { DocksRepository } from "../../repositories/docks-repository";
+import { ShipmentsRepository } from "../../repositories/shipments-repository";
+import { ResourceNotFoundError } from "../errors/resource-not-found-error";
+import { ShipmentAlreadyDispatchedError } from "../errors/shipment-already-dispatched";
 
 interface DispatchShipmentUseCaseRequest {
     shipmentId: string;

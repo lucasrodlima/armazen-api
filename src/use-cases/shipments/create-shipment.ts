@@ -1,9 +1,9 @@
-import { CargoType, Shipment, ShipmentStatus } from "../entities/shipment";
-import { DocksRepository } from "../repositories/docks-repository";
-import { ShipmentsRepository } from "../repositories/shipments-repository";
-import { DockUnavailableError } from "./errors/dock-unavailable-error";
-import { ResourceNotFoundError } from "./errors/resource-not-found-error";
-import { ShipmentAlreadyExistsError } from "./errors/shipment-already-exists";
+import { CargoType, Shipment, ShipmentStatus } from "../../entities/shipment";
+import { DocksRepository } from "../../repositories/docks-repository";
+import { ShipmentsRepository } from "../../repositories/shipments-repository";
+import { DockUnavailableError } from "../errors/dock-unavailable-error";
+import { ResourceNotFoundError } from "../errors/resource-not-found-error";
+import { ShipmentAlreadyExistsError } from "../errors/shipment-already-exists";
 
 interface CreateShipmentUseCaseRequest {
     trackingCode: string;

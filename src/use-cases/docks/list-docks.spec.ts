@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { InMemoryDocksRepository } from "../repositories/in-memory/in-memory-docks-repository";
-import { ListDocksUseCase } from "./list-docs";
+import { InMemoryDocksRepository } from "../../repositories/in-memory/in-memory-docks-repository";
+import { ListDocksUseCase } from "./list-docks";
 
 let docksRepo: InMemoryDocksRepository;
 let sut: ListDocksUseCase;
