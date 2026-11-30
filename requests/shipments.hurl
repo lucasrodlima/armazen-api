@@ -91,3 +91,16 @@ HTTP 200
 [Asserts]
 jsonpath "$.shipments" isCollection
 jsonpath "$.shipments[?(@.id=='{{shipment_id}}')].status" == "IN_TRANSIT"
+
+# 9. Marca a carga em trânsito como DELIVERED
+PATCH http://localhost:3333/shipments/{{shipment_id}}/deliver
+Authorization: Bearer {{token}}
+HTTP 200
+[Asserts]
+jsonpath "$.shipment.status" == "DELIVERED"
+
+
+# 10. Tenta cancelar uma carga já entregue (Deve falhar com 409)
+PATCH http://localhost:3333/shipments/{{shipment_id}}/cancel
+Authorization: Bearer {{token}}
+HTTP 409

@@ -66,7 +66,9 @@ src/
         list.ts
         routes.ts
       shipments/
+        cancel.ts
         create.ts
+        deliver.ts
         dispatch.ts
         fetch.ts
         routes.ts
@@ -111,8 +113,10 @@ src/
       user-already-exists-error.ts
     factories/
       make-authenticate-use-case.ts
+      make-cancel-shipment-use-case.ts
       make-create-dock-use-case.ts
       make-create-shipment-use-case.ts
+      make-deliver-shipment-use-case.ts
       make-dispatch-shipment-use-case.ts
       make-fetch-shipments-use-case.ts
       make-get-user-profile-use-case.ts
@@ -149,129 +153,104 @@ tsconfig.json
 
 # Files
 
-## File: src/use-cases/shipments/cancel-shipment.spec.ts
+## File: src/http/controllers/shipments/cancel.ts
 ````typescript
-import { beforeEach, describe, expect, it } from "vitest";
-import { ShipmentsRepository } from "../../repositories/shipments-repository";
-import { CancelShipmentUseCase } from "./cancel-shipment";
-import { InMemoryShipmentsRepository } from "../../repositories/in-memory/in-memory-shipments-repository";
-import { DocksRepository } from "../../repositories/docks-repository";
-import { InMemoryDocksRepository } from "../../repositories/in-memory/in-memory-docks-repository";
-import { InvalidShipmentStatusError } from "../errors/invalid-shipment-status-error";
+import { FastifyRequest, FastifyReply } from "fastify";
+import { z } from "zod";
+import { makeDeliverShipmentUseCase } from "../../../use-cases/factories/make-deliver-shipment-use-case";
+import { ResourceNotFoundError } from "../../../use-cases/errors/resource-not-found-error";
+import { InvalidShipmentStatusError } from "../../../use-cases/errors/invalid-shipment-status-error";
+import { makeCancelShipmentUseCase } from "../../../use-cases/factories/make-cancel-shipment-use-case";
 
-let shipmentsRepo: ShipmentsRepository;
-let docksRepo: DocksRepository;
-let sut: CancelShipmentUseCase;
-
-describe('Cancel Shipment Use Case', () => {
-    beforeEach(() => {
-        shipmentsRepo = new InMemoryShipmentsRepository();
-        docksRepo = new InMemoryDocksRepository();
-        sut = new CancelShipmentUseCase(shipmentsRepo, docksRepo);
-    });
-
-    it('should cancel a shipment correctly', async () => {
-        const dock = await docksRepo.create({
-            code: 'DOCA-01',
-            description: 'Doca principal de carga seca',
-        });
-
-        const shipment = await shipmentsRepo.create({
-            trackingCode: "000001",
-            driverName: "Vivi",
-            licensePlate: "ABC2026",
-            origin: "Belem",
-            destination: "Osaka",
-            weightKg: 200,
-            dockId: dock.id,
-            operatorId: "op-01",
-        });
-
-        await sut.execute({ shipmentId: shipment.id });
-
-        expect(shipment.status).toEqual('CANCELED');
-        expect(dock.status).toEqual('AVAILABLE');
-    });
-
-    it("shouldn't cancel already delivered or canceled shipment", async () => {
-        const shipment1 = await shipmentsRepo.create({
-            trackingCode: "000001",
-            driverName: "Vivi",
-            licensePlate: "ABC2026",
-            origin: "Belem",
-            destination: "Osaka",
-            weightKg: 200,
-            dockId: "dock-1",
-            operatorId: "op-01",
-            status: "DELIVERED",
-        });
-
-        const shipment2 = await shipmentsRepo.create({
-            trackingCode: "000002",
-            driverName: "Bob",
-            licensePlate: "JOR4000",
-            origin: "Berningham",
-            destination: "Shangzhen",
-            weightKg: 50,
-            dockId: "dock-2",
-            operatorId: "op-02",
-            status: "CANCELED",
-        });
-
-        await expect(sut.execute(
-            { shipmentId: shipment1.id })
-        ).rejects.toBeInstanceOf(InvalidShipmentStatusError);
-
-        await expect(sut.execute(
-            { shipmentId: shipment2.id })
-        ).rejects.toBeInstanceOf(InvalidShipmentStatusError);
+export async function cancel(req: FastifyRequest, rep: FastifyReply) {
+    const cancelShipmentBodySchema = z.object({
+        id: z.string().uuid(),
     })
-})
+
+    const { id: shipmentId } = cancelShipmentBodySchema.parse(req.params);
+
+    try {
+        const cancelShipmentUseCase = makeCancelShipmentUseCase();
+
+        const shipment = await cancelShipmentUseCase.execute({ shipmentId });
+
+        return rep.status(200).send({ shipment });
+
+    } catch (err) {
+        if (err instanceof ResourceNotFoundError) {
+            return rep.status(404).send({ message: err.message });
+        }
+
+        if (err instanceof InvalidShipmentStatusError) {
+            return rep.status(409).send({ message: err.message });
+        }
+
+        throw err;
+    }
+}
 ````
 
-## File: src/use-cases/shipments/cancel-shipment.ts
+## File: src/http/controllers/shipments/deliver.ts
 ````typescript
-import { Shipment } from "../../entities/shipment";
-import { DocksRepository } from "../../repositories/docks-repository";
-import { ShipmentsRepository } from "../../repositories/shipments-repository";
-import { InvalidShipmentStatusError } from "../errors/invalid-shipment-status-error";
-import { ResourceNotFoundError } from "../errors/resource-not-found-error";
+import { FastifyRequest, FastifyReply } from "fastify";
+import { z } from "zod";
+import { makeDeliverShipmentUseCase } from "../../../use-cases/factories/make-deliver-shipment-use-case";
+import { ResourceNotFoundError } from "../../../use-cases/errors/resource-not-found-error";
+import { InvalidShipmentStatusError } from "../../../use-cases/errors/invalid-shipment-status-error";
 
-interface CancelShipmentUseCaseRequest {
-    shipmentId: string;
-}
+export async function deliver(req: FastifyRequest, rep: FastifyReply) {
+    const deliverShipmentBodySchema = z.object({
+        id: z.string().uuid(),
+    })
 
-interface CancelShipmentUseCaseResponse {
-    shipment: Shipment;
-}
+    const { id: shipmentId } = deliverShipmentBodySchema.parse(req.params);
 
-export class CancelShipmentUseCase {
-    constructor(
-        private shipmentsRepo: ShipmentsRepository,
-        private docksRepo: DocksRepository,
-    ) { }
+    try {
+        const deliverShipmentUseCase = makeDeliverShipmentUseCase()
 
-    async execute({ shipmentId }: CancelShipmentUseCaseRequest): Promise<CancelShipmentUseCaseResponse> {
-        const shipment = await this.shipmentsRepo.findById(shipmentId);
+        const { shipment } = await deliverShipmentUseCase.execute({ shipmentId });
 
-        if (!shipment) {
-            throw new ResourceNotFoundError();
+        return rep.status(200).send({ shipment });
+
+    } catch (err) {
+        if (err instanceof ResourceNotFoundError) {
+            return rep.status(404).send({ message: err.message });
         }
 
-        if (shipment.status === 'DELIVERED' || shipment.status === 'CANCELED') {
-            throw new InvalidShipmentStatusError();
+        if (err instanceof InvalidShipmentStatusError) {
+            return rep.status(409).send({ message: err.message });
         }
 
-        if (shipment.status === 'PENDING' && shipment.dockId) {
-            await this.docksRepo.updateStatus(shipment.dockId, 'AVAILABLE');
-        }
-
-        shipment.status = 'CANCELED';
-
-        await this.shipmentsRepo.save(shipment);
-
-        return { shipment };
+        throw err;
     }
+}
+````
+
+## File: src/use-cases/factories/make-cancel-shipment-use-case.ts
+````typescript
+import { PrismaDocksRepository } from "../../repositories/prisma/prisma-docks-repository";
+import { PrismaShipmentsRepository } from "../../repositories/prisma/prisma-shipments-repository";
+import { CancelShipmentUseCase } from "../shipments/cancel-shipment";
+
+export function makeCancelShipmentUseCase(): CancelShipmentUseCase {
+    const shipmentsRepo = new PrismaShipmentsRepository();
+    const docksRepo = new PrismaDocksRepository();
+    const cancelShipmentUseCase = new CancelShipmentUseCase(shipmentsRepo, docksRepo);
+
+    return cancelShipmentUseCase;
+}
+````
+
+## File: src/use-cases/factories/make-deliver-shipment-use-case.ts
+````typescript
+import { PrismaShipmentsRepository } from "../../repositories/prisma/prisma-shipments-repository";
+import { DeliverShipmentUseCase } from "../shipments/deliver-shipment";
+
+export function makeDeliverShipmentUseCase(): DeliverShipmentUseCase {
+    const shipmentsRepo = new PrismaShipmentsRepository();
+    const deliverShipmentUseCase = new DeliverShipmentUseCase(shipmentsRepo);
+
+    return deliverShipmentUseCase;
 }
 ````
 
@@ -854,6 +833,132 @@ export class UserAlreadyExistsError extends Error {
   constructor() {
     super("E-mail already exists.");
   }
+}
+````
+
+## File: src/use-cases/shipments/cancel-shipment.spec.ts
+````typescript
+import { beforeEach, describe, expect, it } from "vitest";
+import { ShipmentsRepository } from "../../repositories/shipments-repository";
+import { CancelShipmentUseCase } from "./cancel-shipment";
+import { InMemoryShipmentsRepository } from "../../repositories/in-memory/in-memory-shipments-repository";
+import { DocksRepository } from "../../repositories/docks-repository";
+import { InMemoryDocksRepository } from "../../repositories/in-memory/in-memory-docks-repository";
+import { InvalidShipmentStatusError } from "../errors/invalid-shipment-status-error";
+
+let shipmentsRepo: ShipmentsRepository;
+let docksRepo: DocksRepository;
+let sut: CancelShipmentUseCase;
+
+describe('Cancel Shipment Use Case', () => {
+    beforeEach(() => {
+        shipmentsRepo = new InMemoryShipmentsRepository();
+        docksRepo = new InMemoryDocksRepository();
+        sut = new CancelShipmentUseCase(shipmentsRepo, docksRepo);
+    });
+
+    it('should cancel a shipment correctly', async () => {
+        const dock = await docksRepo.create({
+            code: 'DOCA-01',
+            description: 'Doca principal de carga seca',
+        });
+
+        const shipment = await shipmentsRepo.create({
+            trackingCode: "000001",
+            driverName: "Vivi",
+            licensePlate: "ABC2026",
+            origin: "Belem",
+            destination: "Osaka",
+            weightKg: 200,
+            dockId: dock.id,
+            operatorId: "op-01",
+        });
+
+        await sut.execute({ shipmentId: shipment.id });
+
+        expect(shipment.status).toEqual('CANCELED');
+        expect(dock.status).toEqual('AVAILABLE');
+    });
+
+    it("shouldn't cancel already delivered or canceled shipment", async () => {
+        const shipment1 = await shipmentsRepo.create({
+            trackingCode: "000001",
+            driverName: "Vivi",
+            licensePlate: "ABC2026",
+            origin: "Belem",
+            destination: "Osaka",
+            weightKg: 200,
+            dockId: "dock-1",
+            operatorId: "op-01",
+            status: "DELIVERED",
+        });
+
+        const shipment2 = await shipmentsRepo.create({
+            trackingCode: "000002",
+            driverName: "Bob",
+            licensePlate: "JOR4000",
+            origin: "Berningham",
+            destination: "Shangzhen",
+            weightKg: 50,
+            dockId: "dock-2",
+            operatorId: "op-02",
+            status: "CANCELED",
+        });
+
+        await expect(sut.execute(
+            { shipmentId: shipment1.id })
+        ).rejects.toBeInstanceOf(InvalidShipmentStatusError);
+
+        await expect(sut.execute(
+            { shipmentId: shipment2.id })
+        ).rejects.toBeInstanceOf(InvalidShipmentStatusError);
+    })
+})
+````
+
+## File: src/use-cases/shipments/cancel-shipment.ts
+````typescript
+import { Shipment } from "../../entities/shipment";
+import { DocksRepository } from "../../repositories/docks-repository";
+import { ShipmentsRepository } from "../../repositories/shipments-repository";
+import { InvalidShipmentStatusError } from "../errors/invalid-shipment-status-error";
+import { ResourceNotFoundError } from "../errors/resource-not-found-error";
+
+interface CancelShipmentUseCaseRequest {
+    shipmentId: string;
+}
+
+interface CancelShipmentUseCaseResponse {
+    shipment: Shipment;
+}
+
+export class CancelShipmentUseCase {
+    constructor(
+        private shipmentsRepo: ShipmentsRepository,
+        private docksRepo: DocksRepository,
+    ) { }
+
+    async execute({ shipmentId }: CancelShipmentUseCaseRequest): Promise<CancelShipmentUseCaseResponse> {
+        const shipment = await this.shipmentsRepo.findById(shipmentId);
+
+        if (!shipment) {
+            throw new ResourceNotFoundError();
+        }
+
+        if (shipment.status === 'DELIVERED' || shipment.status === 'CANCELED') {
+            throw new InvalidShipmentStatusError();
+        }
+
+        if (shipment.status === 'PENDING' && shipment.dockId) {
+            await this.docksRepo.updateStatus(shipment.dockId, 'AVAILABLE');
+        }
+
+        shipment.status = 'CANCELED';
+
+        await this.shipmentsRepo.save(shipment);
+
+        return { shipment };
+    }
 }
 ````
 
@@ -2394,6 +2499,19 @@ HTTP 200
 [Asserts]
 jsonpath "$.shipments" isCollection
 jsonpath "$.shipments[?(@.id=='{{shipment_id}}')].status" == "IN_TRANSIT"
+
+# 9. Marca a carga em trânsito como DELIVERED
+PATCH http://localhost:3333/shipments/{{shipment_id}}/deliver
+Authorization: Bearer {{token}}
+HTTP 200
+[Asserts]
+jsonpath "$.shipment.status" == "DELIVERED"
+
+
+# 10. Tenta cancelar uma carga já entregue (Deve falhar com 409)
+PATCH http://localhost:3333/shipments/{{shipment_id}}/cancel
+Authorization: Bearer {{token}}
+HTTP 409
 ````
 
 ## File: src/entities/shipment.ts
@@ -2462,6 +2580,8 @@ import { verifyUserRole } from "../../middlewares/verify-role";
 import { create } from "./create";
 import { fetch } from "./fetch";
 import { dispatch } from "./dispatch";
+import { deliver } from "./deliver";
+import { cancel } from "./cancel";
 
 export async function shipmentsRoutes(app: FastifyInstance) {
     app.addHook('onRequest', verifyJwt);
@@ -2469,6 +2589,8 @@ export async function shipmentsRoutes(app: FastifyInstance) {
     app.post('/shipments', create);
     app.get('/shipments', fetch);
     app.patch('/shipments/:id/dispatch', dispatch)
+    app.patch('/shipments/:id/deliver', deliver)
+    app.patch('/shipments/:id/cancel', cancel)
 }
 ````
 
