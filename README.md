@@ -101,3 +101,5 @@ hurl --test requests/shipments.hurl
 | `POST` | `/shipments` | Authenticated | Check-in a shipment and mark target dock as `OCCUPIED` |
 | `GET` | `/shipments` | Authenticated | List shipments with pagination (`page`, `perPage`) and filters (`status`, `cargoType`) |
 | `PATCH` | `/shipments/:id/dispatch` | Authenticated | Dispatch a shipment (`IN_TRANSIT`) and release its dock (`AVAILABLE`) |
+| `PATCH` | `/shipments/:id/deliver` | Authenticated | Mark an `IN_TRANSIT` shipment as `DELIVERED` |
+| `PATCH` | `/shipments/:id/cancel` | Authenticated | Cancel a shipment (`CANCELED`) and release dock if `PENDING` |
