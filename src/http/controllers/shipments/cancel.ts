@@ -1,6 +1,5 @@
 import { FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
-import { makeDeliverShipmentUseCase } from "../../../use-cases/factories/make-deliver-shipment-use-case";
 import { ResourceNotFoundError } from "../../../use-cases/errors/resource-not-found-error";
 import { InvalidShipmentStatusError } from "../../../use-cases/errors/invalid-shipment-status-error";
 import { makeCancelShipmentUseCase } from "../../../use-cases/factories/make-cancel-shipment-use-case";
@@ -15,7 +14,7 @@ export async function cancel(req: FastifyRequest, rep: FastifyReply) {
     try {
         const cancelShipmentUseCase = makeCancelShipmentUseCase();
 
-        const shipment = await cancelShipmentUseCase.execute({ shipmentId });
+        const { shipment } = await cancelShipmentUseCase.execute({ shipmentId });
 
         return rep.status(200).send({ shipment });
 
