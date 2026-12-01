@@ -104,3 +104,37 @@ jsonpath "$.shipment.status" == "DELIVERED"
 PATCH http://localhost:3333/shipments/{{shipment_id}}/cancel
 Authorization: Bearer {{token}}
 HTTP 409
+
+# 11. Cria uma segunda carga PENDING na doca e a cancela imediatamente
+POST http://localhost:3333/shipments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+{
+  "trackingCode": "TRK-{{newUuid}}",
+  "cargoType": "BULK",
+  "driverName": "Mariana Costa",
+  "licensePlate": "XYZ-5678",
+  "origin": "Santarém - PA",
+  "destination": "Belém - PA",
+  "weightKg": 3200,
+  "dockId": "{{dock_id}}"
+}
+HTTP 201
+[Captures]
+canceled_shipment_id: jsonpath "$.shipment.id"
+
+
+# 12. Cancela a carga PENDING (Deve retornar 200 e liberar a doca)
+PATCH http://localhost:3333/shipments/{{canceled_shipment_id}}/cancel
+Authorization: Bearer {{token}}
+HTTP 200
+[Asserts]
+jsonpath "$.shipment.status" == "CANCELED"
+
+
+# 13. Confirma que a doca voltou para AVAILABLE após o cancelamento
+GET http://localhost:3333/docks
+Authorization: Bearer {{token}}
+HTTP 200
+[Asserts]
+jsonpath "$.docks[?(@.id=='{{dock_id}}')].status" == "AVAILABLE"
